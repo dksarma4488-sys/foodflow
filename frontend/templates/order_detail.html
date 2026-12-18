@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_id[:8] }} — crumb.{% endblock %}
+{% block content %}
+<section class="page-hero compact-hero container"><div class="eyebrow">ORDER {{ order.order_id[:8]|upper }}</div><h1>Good things are <em>moving.</em></h1><p>Placed {{ order.created_at[:16].replace('T', ' ') }} UTC · {{ order.restaurant_name }}</p></section>
+<section class="container checkout-layout section-top">
+  <div class="panel tracking-panel" data-order-id="{{ order.order_id }}" data-status-url="{{ url_for('orders.status_json', order_id=order.order_id) }}" data-current-status="{{ order.order_status }}">
+    <div class="panel-heading"><div><span class="eyebrow">THE JOURNEY</span><h2 id="live-status">{{ order.order_status }}</h2></div><span class="live-tag"><i></i> {% if simulated %}SIMULATED{% else %}ORDER UPDATE{% endif %}</span></div>
+    <p class="tracking-disclosure">{% if simulated %}This is simulated order progression for the prototype. It is not live courier GPS or a real-time map.{% else %}Order status is managed by the restaurant. No live courier GPS is provided.{% endif %}</p>
+    <ol class="tracking-steps" id="tracking-steps">{% set current_index = stages.index(order.order_status) if order.order_status in stages else 0 %}{% for stage in stages %}<li class="tracking-step {% if loop.index0 < current_index %}is-done{% elif loop.index0 == current_index %}is-current{% endif %}" data-stage="{{ stage }}"><span class="step-circle">{% if loop.index0 < current_index %}✓{% else %}{{ '%02d'|format(loop.index) }}{% endif %}</span><span class="step-copy"><strong>{{ stage }}</strong><small>{% if loop.index0 == 0 %}We've got your order.{% elif loop.index0 == 1 %}The restaurant has confirmed.{% elif loop.index0 == 2 %}Made fresh in the kitchen.{% elif loop.index0 == 3 %}On its way to your door.{% else %}Ready to enjoy.{% endif %}</small></span></li>{% endfor %}</ol>
+    <div class="tracking-foot"><span>Updates refresh automatically</span><span>✳ crumb.</span></div>
+  </div>
+  <aside class="panel summary-panel"><span class="eyebrow">YOUR RECEIPT</span><h2>{{ order.restaurant_name }}</h2>
+    {% for item in order['items'] %}<div class="checkout-item"><span class="checkout-qty">{{ item.quantity }}×</span><span>{{ item.name }}</span><strong>{{ (item.price * item.quantity)|currency }}</strong></div>{% endfor %}
+    <div class="summary-row"><span>Subtotal</span><strong>{{ order.subtotal|currency }}</strong></div><div class="summary-row"><span>Delivery</span><strong>{{ order.delivery_fee|currency if order.delivery_fee else 'Free' }}</strong></div><div class="summary-total"><span>Total</span><strong>{{ order.total_amount|currency }}</strong></div>
+    <div class="address-card"><span class="eyebrow">DELIVERING TO</span><p>{{ order.delivery_address }}</p></div><a class="button button-outline button-full" href="{{ url_for('orders.history') }}">All your orders <span>→</span></a>
+  </aside>
+</section>
+{% endblock %}

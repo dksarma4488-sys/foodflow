@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Manage orders — crumb.{% endblock %}
+{% block content %}
+<section class="admin-hero admin-hero-short"><div class="container admin-hero-inner"><div><span class="eyebrow eyebrow-light">THE PASS</span><h1>Orders in<br><em>motion.</em></h1></div><span class="admin-mark">▱</span></div></section>
+<section class="container admin-content">
+  <nav class="admin-tabs"><a href="{{ url_for('admin.dashboard') }}">Overview</a><a href="{{ url_for('admin.customers') }}">Customers</a><a href="{{ url_for('admin.restaurants') }}">Restaurants</a><a href="{{ url_for('admin.menu') }}">Menu</a><a class="is-active" href="{{ url_for('admin.orders') }}">Orders</a></nav>
+  <section class="panel admin-table-panel"><div class="panel-heading"><div><span class="eyebrow">ORDER QUEUE</span><h2>{{ orders|length }} saved orders</h2></div></div>
+    {% if orders %}<div class="table-scroll"><table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>Restaurant</th><th>Items</th><th>Total</th><th>Status</th><th>Next step</th></tr></thead><tbody>
+    {% for order in orders %}{% set idx = stages.index(order.order_status) if order.order_status in stages else -1 %}<tr><td><a href="{{ url_for('orders.detail', order_id=order.order_id) }}">#{{ order.order_id[:8] }}</a><small>{{ order.created_at[:16].replace('T', ' ') }}</small></td><td>{{ order.customer_name or users.get(order.user_id, {}).get('name', 'Customer') }}</td><td>{{ order.restaurant_name or order.restaurant_id }}</td><td>{{ order['items']|length }}</td><td>{{ order.total_amount|currency }}</td><td><span class="status-badge">{{ order.order_status }}</span></td><td>
+    {% if idx >= 0 and idx < stages|length - 1 %}<form method="post" action="{{ url_for('admin.update_order', order_id=order.order_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="order_status" value="{{ stages[idx + 1] }}"><button class="table-action advance-button" type="submit">→ {{ stages[idx + 1] }}</button></form>{% else %}<span class="muted">Complete</span>{% endif %}
+    </td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="table-empty">There are no orders yet.</p>{% endif %}
+  </section>
+  <p class="admin-note">For the prototype, customers can see simulated progress. These updates are not GPS tracking. SNS notifications require AWS configuration and confirmed subscriptions.</p>
+</section>
+{% endblock %}

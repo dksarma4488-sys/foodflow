@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} — crumb.{% endblock %}
+{% block content %}<section class="container empty-state error-state"><span class="empty-mark">{{ code }}</span><h1>Let's find another way.</h1><p>{{ message }}</p><a class="button button-primary" href="{{ url_for('customer.index') }}">Back to the good stuff <span>→</span></a></section>{% endblock %}

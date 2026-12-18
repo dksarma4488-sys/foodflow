@@ -1,0 +1,23 @@
+[Unit]
+Description=FoodFlow Flask food-delivery prototype
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=foodflow
+Group=foodflow
+WorkingDirectory=/opt/foodflow/backend
+EnvironmentFile=/etc/foodflow.env
+ExecStart=/opt/foodflow/.venv/bin/gunicorn --workers 2 --threads 4 --timeout 60 --bind 127.0.0.1:8000 app:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/foodflow/backend/instance
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

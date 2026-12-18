@@ -1,0 +1,56 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UsersTableReadWrite",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Scan"],
+      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/Users"
+    },
+    {
+      "Sid": "UserEmailLookup",
+      "Effect": "Allow",
+      "Action": "dynamodb:Query",
+      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/Users/index/EmailIndex"
+    },
+    {
+      "Sid": "RestaurantsTableReadWrite",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Scan"],
+      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/Restaurants"
+    },
+    {
+      "Sid": "MenuItemsTableReadWrite",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem", "dynamodb:Scan"],
+      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/MenuItems"
+    },
+    {
+      "Sid": "RestaurantMenuLookup",
+      "Effect": "Allow",
+      "Action": "dynamodb:Query",
+      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/MenuItems/index/RestaurantIndex"
+    },
+    {
+      "Sid": "OrdersTableReadWrite",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Scan"],
+      "Resource": "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/Orders"
+    },
+    {
+      "Sid": "OrderHistoryLookups",
+      "Effect": "Allow",
+      "Action": "dynamodb:Query",
+      "Resource": [
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/Orders/index/UserOrdersIndex",
+        "arn:aws:dynamodb:REGION:ACCOUNT_ID:table/Orders/index/RestaurantOrdersIndex"
+      ]
+    },
+    {
+      "Sid": "PublishFoodFlowOrderEvents",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:REGION:ACCOUNT_ID:FoodDeliveryNotifications"
+    }
+  ]
+}

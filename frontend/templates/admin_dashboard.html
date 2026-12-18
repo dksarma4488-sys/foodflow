@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Admin dashboard — crumb.{% endblock %}
+{% block content %}
+<section class="admin-hero"><div class="container admin-hero-inner"><div><span class="eyebrow eyebrow-light">THE BACK OF HOUSE</span><h1>Good evening,<br><em>{{ current_user.name.split()[0] }}.</em></h1><p>Here is what's happening across the kitchens today.</p></div><span class="admin-mark">✳</span></div></section>
+<section class="container admin-content">
+  <nav class="admin-tabs" aria-label="Administration"><a class="is-active" href="{{ url_for('admin.dashboard') }}">Overview</a><a href="{{ url_for('admin.customers') }}">Customers</a><a href="{{ url_for('admin.restaurants') }}">Restaurants</a><a href="{{ url_for('admin.menu') }}">Menu</a><a href="{{ url_for('admin.orders') }}">Orders</a></nav>
+  <div class="stat-grid">
+    <article class="stat-card"><span class="stat-icon">♙</span><span class="eyebrow">CUSTOMERS</span><strong>{{ total_customers }}</strong><small>registered neighbours</small></article>
+    <article class="stat-card"><span class="stat-icon">✳</span><span class="eyebrow">RESTAURANTS</span><strong>{{ total_restaurants }}</strong><small>in the catalogue</small></article>
+    <article class="stat-card"><span class="stat-icon">▤</span><span class="eyebrow">MENU ITEMS</span><strong>{{ total_items }}</strong><small>across all kitchens</small></article>
+    <article class="stat-card"><span class="stat-icon">▱</span><span class="eyebrow">ORDERS</span><strong>{{ total_orders }}</strong><small>{{ today_orders }} placed today</small></article>
+  </div>
+  <div class="admin-grid">
+    <section class="panel admin-table-panel"><div class="panel-heading"><div><span class="eyebrow">JUST IN</span><h2>Recent orders</h2></div><a class="text-link" href="{{ url_for('admin.orders') }}">All orders <span>→</span></a></div>
+      {% if recent_orders %}<div class="table-scroll"><table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>Kitchen</th><th>Status</th><th>Total</th></tr></thead><tbody>{% for order in recent_orders %}<tr><td><a href="{{ url_for('orders.detail', order_id=order.order_id) }}">#{{ order.order_id[:8] }}</a></td><td>{{ order.customer_name or order.user_id[:10] }}</td><td>{{ order.restaurant_name or restaurants.get(order.restaurant_id, '—') }}</td><td><span class="status-badge">{{ order.order_status }}</span></td><td>{{ order.total_amount|currency }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="table-empty">Orders will show up here as soon as the first one comes in.</p>{% endif %}
+    </section>
+    <aside class="panel analytics-panel"><span class="eyebrow">A QUICK READ</span><h2>Today at a glance.</h2><div class="analytics-number">{{ today_orders }}<span> orders today</span></div><p>Delivered-order revenue in this demo: <strong>{{ delivered_revenue|currency }}</strong></p><progress class="analytics-progress" value="{{ today_orders }}" max="{{ [today_orders, 5]|max }}">{{ today_orders }}</progress><small>Prototype analytics from saved order records. No live payment data.</small></aside>
+  </div>
+</section>
+{% endblock %}
